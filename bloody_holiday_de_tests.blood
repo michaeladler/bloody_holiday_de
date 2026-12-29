@@ -1,0 +1,147 @@
+// Ported from https://github.com/sprudel/holiday_de under Apache License 2.0.
+namespace bloody_holiday_de
+
+test "holidays fixed dates" {
+    let checks: [(GermanHoliday, i32, str); 15] = [
+        (GermanHoliday.Neujahr, 2019, "2019-01-01"),
+        (GermanHoliday.HeiligeDreiKoenige, 2019, "2019-01-06"),
+        (GermanHoliday.Frauentag, 2019, "2019-03-08"),
+        (GermanHoliday.ErsterMai, 2019, "2019-05-01"),
+        (GermanHoliday.TagDerBefreiung, 2020, "2020-05-08"),
+        (GermanHoliday.AugsburgerFriedensfest, 2019, "2019-08-08"),
+        (GermanHoliday.MariaeHimmelfahrt, 2019, "2019-08-15"),
+        (GermanHoliday.Weltkindertag, 2019, "2019-09-20"),
+        (GermanHoliday.TagDerDeutschenEinheit, 2019, "2019-10-03"),
+        (GermanHoliday.Reformationstag, 2019, "2019-10-31"),
+        (GermanHoliday.Allerheiligen, 2019, "2019-11-01"),
+        (GermanHoliday.Heiligabend, 2019, "2019-12-24"),
+        (GermanHoliday.ErsterWeihnachtsfeiertag, 2019, "2019-12-25"),
+        (GermanHoliday.ZweiterWeihnachtsfeiertag, 2019, "2019-12-26"),
+        (GermanHoliday.Silvester, 2019, "2019-12-31"),
+    ]
+    for item in checks {
+        if item.0.date(item.1) is .Some(date) {
+            assert std.time.format_date(date) == item.2
+        } else {
+            assert false
+        }
+    }
+}
+
+test "holidays easter computus and relative dates" {
+    let easter_dates: [(i32, str); 8] = [
+        (2016, "2016-03-27"),
+        (2017, "2017-04-16"),
+        (2018, "2018-04-01"),
+        (2019, "2019-04-21"),
+        (2020, "2020-04-12"),
+        (2023, "2023-04-09"),
+        (2024, "2024-03-31"),
+        (2025, "2025-04-20"),
+    ]
+    for item in easter_dates {
+        if holiday_easter_sunday(item.0) is .Some(date) {
+            assert std.time.format_date(date) == item.1
+        } else {
+            assert false
+        }
+    }
+    assert holiday_easter_sunday(1582).is_none()
+    let easter2019 = std.time.Date { year: 2019, month: 4, day: 21 }
+    assert GermanHoliday.Faschingsdienstag.date(2019) == .Some(std.time.Date { year: 2019, month: 3, day: 5 })
+    assert GermanHoliday.Aschermittwoch.date(2019) == .Some(std.time.Date { year: 2019, month: 3, day: 6 })
+    assert GermanHoliday.Gruendonnerstag.date(2019) == .Some(std.time.Date { year: 2019, month: 4, day: 18 })
+    assert GermanHoliday.Karfreitag.date(2019) == .Some(std.time.Date { year: 2019, month: 4, day: 19 })
+    assert GermanHoliday.Ostersonntag.date(2019) == .Some(easter2019)
+    assert GermanHoliday.Ostermontag.date(2019) == .Some(std.time.Date { year: 2019, month: 4, day: 22 })
+    assert GermanHoliday.ChristiHimmelfahrt.date(2019) == .Some(std.time.Date { year: 2019, month: 5, day: 30 })
+    assert GermanHoliday.Pfingstsonntag.date(2019) == .Some(std.time.Date { year: 2019, month: 6, day: 9 })
+    assert GermanHoliday.Pfingstmontag.date(2019) == .Some(std.time.Date { year: 2019, month: 6, day: 10 })
+    assert GermanHoliday.Fronleichnam.date(2019) == .Some(std.time.Date { year: 2019, month: 6, day: 20 })
+}
+
+test "holidays bus und bettag" {
+    let expected: [(i32, str); 6] = [
+        (2018, "2018-11-21"),
+        (2019, "2019-11-20"),
+        (2020, "2020-11-18"),
+        (2021, "2021-11-17"),
+        (2022, "2022-11-16"),
+        (2023, "2023-11-22"),
+    ]
+    for item in expected {
+        if GermanHoliday.BussUndBettag.date(item.0) is .Some(date) {
+            assert std.time.format_date(date) == item.1
+        } else {
+            assert false
+        }
+    }
+}
+
+test "holidays region counts for 2023" {
+    assert GermanRegion.BadenWuerttemberg.holidays_in_year(2023).len() == 12
+    assert GermanRegion.Bayern.holidays_in_year(2023).len() == 13
+    assert GermanRegion.Berlin.holidays_in_year(2023).len() == 10
+    assert GermanRegion.Brandenburg.holidays_in_year(2023).len() == 10
+    assert GermanRegion.Bremen.holidays_in_year(2023).len() == 10
+    assert GermanRegion.Hamburg.holidays_in_year(2023).len() == 10
+    assert GermanRegion.Hessen.holidays_in_year(2023).len() == 10
+    assert GermanRegion.MecklenburgVorpommern.holidays_in_year(2023).len() == 11
+    assert GermanRegion.Niedersachsen.holidays_in_year(2023).len() == 10
+    assert GermanRegion.NordrheinWestfalen.holidays_in_year(2023).len() == 11
+    assert GermanRegion.RheinlandPfalz.holidays_in_year(2023).len() == 11
+    assert GermanRegion.Saarland.holidays_in_year(2023).len() == 12
+    assert GermanRegion.Sachsen.holidays_in_year(2023).len() == 11
+    assert GermanRegion.SachsenAnhalt.holidays_in_year(2023).len() == 11
+    assert GermanRegion.SchleswigHolstein.holidays_in_year(2023).len() == 10
+    assert GermanRegion.Thueringen.holidays_in_year(2023).len() == 11
+}
+
+test "holidays year gated regional rules" {
+    let frauentag = std.time.Date { year: 2018, month: 3, day: 8 }
+    assert GermanRegion.Berlin.holiday_from_date(frauentag).is_none()
+    let frauentag2019 = std.time.Date { year: 2019, month: 3, day: 8 }
+    assert GermanRegion.Berlin.holiday_from_date(frauentag2019) == .Some(.Frauentag)
+    let befreiung2020 = std.time.Date { year: 2020, month: 5, day: 8 }
+    assert GermanRegion.Berlin.holiday_from_date(befreiung2020) == .Some(.TagDerBefreiung)
+    let befreiung2025 = std.time.Date { year: 2025, month: 5, day: 8 }
+    assert GermanRegion.Berlin.holiday_from_date(befreiung2025) == .Some(.TagDerBefreiung)
+    let befreiung2021 = std.time.Date { year: 2021, month: 5, day: 8 }
+    assert GermanRegion.Berlin.holiday_from_date(befreiung2021).is_none()
+    let juni2028 = std.time.Date { year: 2028, month: 6, day: 17 }
+    assert GermanRegion.Berlin.holiday_from_date(juni2028) == .Some(.SiebzehnterJuni)
+    assert GermanHoliday.SiebzehnterJuni.date(2028) == .Some(juni2028)
+    assert GermanHoliday.SiebzehnterJuni.description() == "17. Juni"
+    let reformation = std.time.Date { year: 2017, month: 10, day: 31 }
+    assert GermanRegion.Bayern.holiday_from_date(reformation) == .Some(.Reformationstag)
+    assert GermanRegion.Bremen.holiday_from_date(reformation) == .Some(.Reformationstag)
+    let reformation2016 = std.time.Date { year: 2016, month: 10, day: 31 }
+    assert GermanRegion.Bremen.holiday_from_date(reformation2016).is_none()
+    assert GermanRegion.Brandenburg.holiday_from_date(reformation2016) == .Some(.Reformationstag)
+    let frauentag_mv2022 = std.time.Date { year: 2022, month: 3, day: 8 }
+    let frauentag_mv2023 = std.time.Date { year: 2023, month: 3, day: 8 }
+    assert GermanRegion.MecklenburgVorpommern.holiday_from_date(frauentag_mv2022).is_none()
+    assert GermanRegion.MecklenburgVorpommern.holiday_from_date(frauentag_mv2023) == .Some(.Frauentag)
+    let kindertag2018 = std.time.Date { year: 2018, month: 9, day: 20 }
+    let kindertag2019 = std.time.Date { year: 2019, month: 9, day: 20 }
+    assert GermanRegion.Thueringen.holiday_from_date(kindertag2018).is_none()
+    assert GermanRegion.Thueringen.holiday_from_date(kindertag2019) == .Some(.Weltkindertag)
+    assert GermanRegion.BadenWuerttemberg.holidays_in_year(1994).is_empty()
+}
+
+test "holidays descriptions and date list" {
+    assert GermanHoliday.HeiligeDreiKoenige.description() == "Heilige Drei Könige"
+    assert GermanHoliday.BussUndBettag.description() == "Buß- und Bettag"
+    assert GermanHoliday.MariaeHimmelfahrt.description() == "Mariä Himmelfahrt"
+    let dates = GermanRegion.Bayern.holiday_dates_in_year(2020)
+    assert dates.len() == 13
+    let previous = std.time.Date { year: 1995, month: 1, day: 1 }
+    for item in dates {
+        assert item.0 >= previous
+        previous = item.0
+    }
+    let drei = std.time.Date { year: 2020, month: 1, day: 6 }
+    assert holiday_description(.Bayern, drei) == .Some("Heilige Drei Könige")
+    let ordinary = std.time.Date { year: 2020, month: 1, day: 7 }
+    assert holiday_description(.Bayern, ordinary).is_none()
+}

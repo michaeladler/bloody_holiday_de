@@ -1,0 +1,330 @@
+// Ported from https://github.com/sprudel/holiday_de under Apache License 2.0.
+namespace bloody_holiday_de
+
+@derive(std.Json, Eq, Copy, std.Show)
+pub enum GermanRegion {
+    BadenWuerttemberg
+    Bayern
+    Berlin
+    Brandenburg
+    Bremen
+    Hamburg
+    Hessen
+    MecklenburgVorpommern
+    Niedersachsen
+    NordrheinWestfalen
+    RheinlandPfalz
+    Saarland
+    Sachsen
+    SachsenAnhalt
+    SchleswigHolstein
+    Thueringen
+}
+
+// German public holidays by region with year-gated rules and Easter computus.
+
+@derive(Eq, Copy)
+pub enum GermanHoliday {
+    Neujahr
+    HeiligeDreiKoenige
+    Frauentag
+    Faschingsdienstag
+    Aschermittwoch
+    Gruendonnerstag
+    Karfreitag
+    Ostersonntag
+    Ostermontag
+    ErsterMai
+    TagDerBefreiung
+    ChristiHimmelfahrt
+    Pfingstsonntag
+    Pfingstmontag
+    SiebzehnterJuni
+    Fronleichnam
+    AugsburgerFriedensfest
+    MariaeHimmelfahrt
+    Weltkindertag
+    TagDerDeutschenEinheit
+    Reformationstag
+    Allerheiligen
+    BussUndBettag
+    Heiligabend
+    ErsterWeihnachtsfeiertag
+    ZweiterWeihnachtsfeiertag
+    Silvester
+}
+
+pub fn GermanHoliday.date(h: GermanHoliday, year: i32) -> Option<std.time.Date> {
+    holiday_date_with_easter(h, year, holiday_easter_sunday(year))
+}
+
+priv fn holiday_date_with_easter(h: GermanHoliday, year: i32, easter: Option<std.time.Date>) -> Option<std.time.Date> {
+    match h {
+        .Neujahr => holiday_date(year, 1, 1)
+        .HeiligeDreiKoenige => holiday_date(year, 1, 6)
+        .Frauentag => holiday_date(year, 3, 8)
+        .Faschingsdienstag => holiday_relative_to_easter(easter, -47)
+        .Aschermittwoch => holiday_relative_to_easter(easter, -46)
+        .Gruendonnerstag => holiday_relative_to_easter(easter, -3)
+        .Karfreitag => holiday_relative_to_easter(easter, -2)
+        .Ostersonntag => holiday_relative_to_easter(easter, 0)
+        .Ostermontag => holiday_relative_to_easter(easter, 1)
+        .ErsterMai => holiday_date(year, 5, 1)
+        .TagDerBefreiung => holiday_date(year, 5, 8)
+        .ChristiHimmelfahrt => holiday_relative_to_easter(easter, 39)
+        .Pfingstsonntag => holiday_relative_to_easter(easter, 49)
+        .Pfingstmontag => holiday_relative_to_easter(easter, 50)
+        .SiebzehnterJuni => holiday_date(year, 6, 17)
+        .Fronleichnam => holiday_relative_to_easter(easter, 60)
+        .AugsburgerFriedensfest => holiday_date(year, 8, 8)
+        .MariaeHimmelfahrt => holiday_date(year, 8, 15)
+        .Weltkindertag => holiday_date(year, 9, 20)
+        .TagDerDeutschenEinheit => holiday_date(year, 10, 3)
+        .Reformationstag => holiday_date(year, 10, 31)
+        .Allerheiligen => holiday_date(year, 11, 1)
+        .BussUndBettag => holiday_buss_und_bettag(year)
+        .Heiligabend => holiday_date(year, 12, 24)
+        .ErsterWeihnachtsfeiertag => holiday_date(year, 12, 25)
+        .ZweiterWeihnachtsfeiertag => holiday_date(year, 12, 26)
+        .Silvester => holiday_date(year, 12, 31)
+    }
+}
+
+pub fn GermanHoliday.description(h: GermanHoliday) -> str {
+    match h {
+        .Neujahr => "Neujahr"
+        .HeiligeDreiKoenige => "Heilige Drei Könige"
+        .Frauentag => "Frauentag"
+        .Faschingsdienstag => "Faschingsdienstag"
+        .Aschermittwoch => "Aschermittwoch"
+        .Gruendonnerstag => "Gründonnerstag"
+        .Karfreitag => "Karfreitag"
+        .Ostersonntag => "Ostersonntag"
+        .Ostermontag => "Ostermontag"
+        .ErsterMai => "Erster Mai"
+        .TagDerBefreiung => "Tag der Befreiung"
+        .ChristiHimmelfahrt => "Christi Himmelfahrt"
+        .Pfingstsonntag => "Pfingstsonntag"
+        .Pfingstmontag => "Pfingstmontag"
+        .SiebzehnterJuni => "17. Juni"
+        .Fronleichnam => "Fronleichnam"
+        .AugsburgerFriedensfest => "Augsburger Friedensfest"
+        .MariaeHimmelfahrt => "Mariä Himmelfahrt"
+        .Weltkindertag => "Weltkindertag"
+        .TagDerDeutschenEinheit => "Tag der Deutschen Einheit"
+        .Reformationstag => "Reformationstag"
+        .Allerheiligen => "Allerheiligen"
+        .BussUndBettag => "Buß- und Bettag"
+        .Heiligabend => "Heiligabend"
+        .ErsterWeihnachtsfeiertag => "Erster Weihnachtsfeiertag"
+        .ZweiterWeihnachtsfeiertag => "Zweiter Weihnachtsfeiertag"
+        .Silvester => "Silvester"
+    }
+}
+
+priv fn holiday_date(year: i32, month: u64, day: u64) -> Option<std.time.Date> {
+    let month_opt = std.time.Month.check(month.to_u8())
+    let day_opt = std.time.Day.check(day.to_u8())
+    if month_opt is .Some(m) && day_opt is .Some(d) {
+        let date = try { std.time.date(year, m, d)? } catch { std.Malformed { .. } => return .None }
+        .Some(date)
+    } else {
+        .None
+    }
+}
+
+// Gregorian computus, matching computus 1.1.0's range and formula.
+pub fn holiday_easter_sunday(year: i32) -> Option<std.time.Date> {
+    if year < 1583 || year > 9999 {
+        return .None
+    }
+    let aa = (year % 19).to_i64()
+    let bb = (year / 100).to_i64()
+    let cc = (year % 100).to_i64()
+    let dd = bb / 4
+    let ee = bb % 4
+    let ff = (bb + 8) / 25
+    let gg = (bb - ff + 1) / 3
+    let hh = (19 * aa + bb - dd - gg + 15) % 30
+    let ii = cc / 4
+    let kk = cc % 4
+    let ll = (32 + 2 * ee + 2 * ii - hh - kk) % 7
+    let mm = (aa + 11 * hh + 22 * ll) / 451
+    let month = (hh + ll - 7 * mm + 114) / 31
+    let day = (hh + ll - 7 * mm + 114) % 31 + 1
+    holiday_date(year, month.to_u64(), day.to_u64())
+}
+
+priv fn holiday_relative_to_easter(easter: Option<std.time.Date>, offset: i64) -> Option<std.time.Date> {
+    let .Some(sunday) = easter else { return .None }
+    .Some(std.time.add_days(sunday, offset))
+}
+
+priv fn holiday_weekday_index(w: std.time.Weekday) -> i64 {
+    match w {
+        .Mon => 0
+        .Tue => 1
+        .Wed => 2
+        .Thu => 3
+        .Fri => 4
+        .Sat => 5
+        .Sun => 6
+    }
+}
+
+priv fn holiday_buss_und_bettag(year: i32) -> Option<std.time.Date> {
+    let .Some(reference) = holiday_date(year, 11, 23) else { return .None }
+    let weekday_ordinal = holiday_weekday_index(std.time.weekday(reference))
+    let delta = if weekday_ordinal < 3 {
+        0 - (weekday_ordinal + 5)
+    } else {
+        2 - weekday_ordinal
+    }
+    .Some(std.time.add_days(reference, delta))
+}
+
+pub fn GermanRegion.holidays_in_year(reg: GermanRegion, year: i32) -> Vec<GermanHoliday> {
+    let holidays: Vec<GermanHoliday> = []
+    if year < 1995 {
+        return holidays
+    }
+    holidays.push(.Neujahr)
+    holidays.push(.Karfreitag)
+    holidays.push(.Ostermontag)
+    holidays.push(.ErsterMai)
+    holidays.push(.ChristiHimmelfahrt)
+    holidays.push(.Pfingstmontag)
+    holidays.push(.TagDerDeutschenEinheit)
+    holidays.push(.ErsterWeihnachtsfeiertag)
+    holidays.push(.ZweiterWeihnachtsfeiertag)
+    match reg {
+        .BadenWuerttemberg => {
+            holidays.push(.HeiligeDreiKoenige)
+            holidays.push(.Fronleichnam)
+            holidays.push(.Allerheiligen)
+        }
+        .Bayern => {
+            holidays.push(.HeiligeDreiKoenige)
+            holidays.push(.Fronleichnam)
+            holidays.push(.MariaeHimmelfahrt)
+            holidays.push(.Allerheiligen)
+        }
+        .Berlin => {
+            if year == 2020 || year == 2025 {
+                holidays.push(.Frauentag)
+                holidays.push(.TagDerBefreiung)
+            } else if year == 2028 {
+                holidays.push(.Frauentag)
+                holidays.push(.SiebzehnterJuni)
+            } else if year >= 2019 {
+                holidays.push(.Frauentag)
+            }
+        }
+        .Brandenburg => {
+            holidays.push(.Reformationstag)
+        }
+        .Bremen => {
+            if year >= 2017 {
+                holidays.push(.Reformationstag)
+            }
+        }
+        .Hamburg => {
+            if year >= 2017 {
+                holidays.push(.Reformationstag)
+            }
+        }
+        .Hessen => {
+            holidays.push(.Fronleichnam)
+        }
+        .MecklenburgVorpommern => {
+            if year >= 2023 {
+                holidays.push(.Frauentag)
+                holidays.push(.Reformationstag)
+            } else {
+                holidays.push(.Reformationstag)
+            }
+        }
+        .Niedersachsen => {
+            if year >= 2017 {
+                holidays.push(.Reformationstag)
+            }
+        }
+        .NordrheinWestfalen => {
+            holidays.push(.Fronleichnam)
+            holidays.push(.Allerheiligen)
+        }
+        .RheinlandPfalz => {
+            holidays.push(.Fronleichnam)
+            holidays.push(.Allerheiligen)
+        }
+        .Saarland => {
+            holidays.push(.Fronleichnam)
+            holidays.push(.MariaeHimmelfahrt)
+            holidays.push(.Allerheiligen)
+        }
+        .Sachsen => {
+            holidays.push(.Reformationstag)
+            holidays.push(.BussUndBettag)
+        }
+        .SachsenAnhalt => {
+            holidays.push(.HeiligeDreiKoenige)
+            holidays.push(.Reformationstag)
+        }
+        .SchleswigHolstein => {
+            if year >= 2017 {
+                holidays.push(.Reformationstag)
+            }
+        }
+        .Thueringen => {
+            if year >= 2019 {
+                holidays.push(.Weltkindertag)
+            }
+            holidays.push(.Reformationstag)
+        }
+    }
+    if year == 2017 && !holidays.contains(.Reformationstag) {
+        holidays.push(.Reformationstag)
+    }
+    holidays
+}
+
+pub fn GermanRegion.holiday_map_in_year(reg: GermanRegion, year: i32) -> Map<std.time.Date, GermanHoliday> {
+    let dated: Map<std.time.Date, GermanHoliday> = Map.new()
+    let holidays = reg.holidays_in_year(year)
+    let easter = holiday_easter_sunday(year)
+    for holiday in holidays {
+        if holiday_date_with_easter(holiday, year, easter) is .Some(date) {
+            dated.insert(date, holiday)
+        }
+    }
+    dated
+}
+
+pub fn GermanRegion.holiday_dates_in_year(reg: GermanRegion, year: i32) -> Vec<(std.time.Date, GermanHoliday)> {
+    let dated: Vec<(std.time.Date, GermanHoliday)> = []
+    for (date, holiday) in reg.holiday_map_in_year(year).entries() {
+        dated.push((date, holiday))
+    }
+    dated.sort_by { a, b => a.0.cmp(b.0) }
+    dated
+}
+
+pub fn GermanRegion.holiday_from_date(reg: GermanRegion, date: std.time.Date) -> Option<GermanHoliday> {
+    let year = date.year
+    let holidays = reg.holidays_in_year(year)
+    let easter = holiday_easter_sunday(year)
+    for holiday in holidays {
+        if holiday_date_with_easter(holiday, year, easter) is .Some(holiday_date) && holiday_date == date {
+            return .Some(holiday)
+        }
+    }
+    .None
+}
+
+pub fn holiday_description(reg: GermanRegion, date: std.time.Date) -> Option<str> {
+    if reg.holiday_from_date(date) is .Some(holiday) {
+        .Some(holiday.description())
+    } else {
+        .None
+    }
+}
