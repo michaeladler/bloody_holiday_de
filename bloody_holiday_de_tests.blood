@@ -3,21 +3,21 @@ namespace bloody_holiday_de
 
 test "holidays fixed dates" {
     let checks: [(GermanHoliday, i32, str); 15] = [
-        (GermanHoliday.Neujahr, 2019, "2019-01-01"),
-        (GermanHoliday.HeiligeDreiKoenige, 2019, "2019-01-06"),
-        (GermanHoliday.Frauentag, 2019, "2019-03-08"),
-        (GermanHoliday.ErsterMai, 2019, "2019-05-01"),
-        (GermanHoliday.TagDerBefreiung, 2020, "2020-05-08"),
-        (GermanHoliday.AugsburgerFriedensfest, 2019, "2019-08-08"),
-        (GermanHoliday.MariaeHimmelfahrt, 2019, "2019-08-15"),
-        (GermanHoliday.Weltkindertag, 2019, "2019-09-20"),
-        (GermanHoliday.TagDerDeutschenEinheit, 2019, "2019-10-03"),
-        (GermanHoliday.Reformationstag, 2019, "2019-10-31"),
-        (GermanHoliday.Allerheiligen, 2019, "2019-11-01"),
-        (GermanHoliday.Heiligabend, 2019, "2019-12-24"),
-        (GermanHoliday.ErsterWeihnachtsfeiertag, 2019, "2019-12-25"),
-        (GermanHoliday.ZweiterWeihnachtsfeiertag, 2019, "2019-12-26"),
-        (GermanHoliday.Silvester, 2019, "2019-12-31"),
+        (.Neujahr, 2019, "2019-01-01"),
+        (.HeiligeDreiKoenige, 2019, "2019-01-06"),
+        (.Frauentag, 2019, "2019-03-08"),
+        (.ErsterMai, 2019, "2019-05-01"),
+        (.TagDerBefreiung, 2020, "2020-05-08"),
+        (.AugsburgerFriedensfest, 2019, "2019-08-08"),
+        (.MariaeHimmelfahrt, 2019, "2019-08-15"),
+        (.Weltkindertag, 2019, "2019-09-20"),
+        (.TagDerDeutschenEinheit, 2019, "2019-10-03"),
+        (.Reformationstag, 2019, "2019-10-31"),
+        (.Allerheiligen, 2019, "2019-11-01"),
+        (.Heiligabend, 2019, "2019-12-24"),
+        (.ErsterWeihnachtsfeiertag, 2019, "2019-12-25"),
+        (.ZweiterWeihnachtsfeiertag, 2019, "2019-12-26"),
+        (.Silvester, 2019, "2019-12-31"),
     ]
     for item in checks {
         if item.0.date(item.1) is .Some(date) {
