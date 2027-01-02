@@ -1,4 +1,4 @@
-# bloody_holiday_de
+# bloody-holiday-de
 
 German public holidays by federal state for [Blood](https://github.com/anomalyco/blood).
 
@@ -7,7 +7,7 @@ Faithful Blood port of [`sprudel/holiday_de`](https://github.com/sprudel/holiday
 ## Install
 
 ```sh
-blood pkg add github:michaeladler/bloody_holiday_de@v0.1.0
+blood pkg add github:michaeladler/bloody-holiday-de@v0.1.0
 ```
 
 ## Usage
